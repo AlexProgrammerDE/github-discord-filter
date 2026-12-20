@@ -1,0 +1,8 @@
+/target
+/build
+/node_modules
+/.cloudflare
+/.wrangler
+/dist
+.dev.vars*
+.env*
