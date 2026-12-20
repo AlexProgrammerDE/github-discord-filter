@@ -86,8 +86,9 @@ test("GitHub deliveries", async (t) => {
         assert.equal(await send(event, { action: "completed", [event]: { conclusion } }), 204);
       }
     }
+    assert.equal(await send("push", branch), 204);
     for (const flag of ["created", "deleted", "forced"]) {
-      assert.equal(await send("push", { ...branch, [flag]: true }), 204);
+      assert.equal(await send("push", { ...renovate, ref: "refs/heads/deps", [flag]: true }), 204);
     }
     for (const event of ["create", "delete"]) {
       assert.equal(await send(event, { ...renovate, ref_type: "branch" }), 204);
@@ -99,6 +100,7 @@ test("GitHub deliveries", async (t) => {
       ["check_run", { action: "completed", check_run: { conclusion: "failure" } }],
       ["check_suite", { action: "completed", check_suite: { conclusion: "timed_out" } }],
       ["push", { forced: true, ref: branch.ref, sender: { login: "human" } }],
+      ["push", { ...renovate, ref: "refs/heads/main" }],
       ["pull_request", { ...renovate, action: "opened" }],
       ["issues", { title: "Test 🦀" }],
     ]) {

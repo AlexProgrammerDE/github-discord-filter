@@ -7,6 +7,7 @@ The Worker ignores these events and returns HTTP 204.
 - GitHub ping events
 - Check runs and suites before completion, or with a success, skipped, neutral, or cancelled result
 - Branch creation, deletion, and force pushes by `renovate[bot]`
+- Ordinary pushes by `renovate[bot]` to `renovate/*` branches
 
 Failures, timeouts, human force pushes, and Renovate pull requests pass through. Subscribe only to [events Discord supports](https://docs.discord.com/developers/resources/webhook#execute-githubcompatible-webhook). For CI, select **Check runs** or **Check suites**. Select only suites for fewer alerts.
 

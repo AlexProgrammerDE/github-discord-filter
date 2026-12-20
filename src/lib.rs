@@ -46,6 +46,9 @@ fn verified(secret: &[u8], body: &[u8], signature: &str) -> bool {
 
 fn forward(event: &str, data: &Value) -> bool {
     let renovate = data["sender"]["login"] == "renovate[bot]";
+    let branch = data["ref"]
+        .as_str()
+        .and_then(|r| r.strip_prefix("refs/heads/"));
     match event {
         "ping" => false,
         "check_run" | "check_suite" => {
@@ -55,15 +58,11 @@ fn forward(event: &str, data: &Value) -> bool {
                     Some("success" | "neutral" | "cancelled" | "skipped")
                 )
         }
-        "push"
-            if renovate
-                && data["ref"]
-                    .as_str()
-                    .is_some_and(|r| r.starts_with("refs/heads/")) =>
-        {
-            !["forced", "created", "deleted"]
-                .iter()
-                .any(|key| data[*key] == true)
+        "push" if renovate && branch.is_some() => {
+            !branch.is_some_and(|name| name.starts_with("renovate/"))
+                && !["forced", "created", "deleted"]
+                    .iter()
+                    .any(|key| data[*key] == true)
         }
         "create" | "delete" if renovate => data["ref_type"] != "branch",
         _ => true,
