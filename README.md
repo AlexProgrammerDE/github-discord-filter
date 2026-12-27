@@ -17,7 +17,7 @@ Install Rust with rustup, Bun, and Node.js 24. Run these commands from the repos
 
 ```sh
 rustup target add wasm32-unknown-unknown
-cargo install worker-build --version 0.9.0 --locked
+cargo install worker-build --version "$(bun -p 'require("./Cargo.toml").dependencies.worker')" --locked
 bun install --frozen-lockfile
 cargo fmt --check
 cargo clippy --locked --target wasm32-unknown-unknown -- -D warnings
