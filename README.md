@@ -11,7 +11,7 @@ The Worker ignores these events and returns HTTP 204.
 
 Failures, timeouts, human force pushes, and Renovate pull requests pass through. Subscribe only to [events Discord supports](https://docs.discord.com/developers/resources/webhook#execute-githubcompatible-webhook). For CI, select **Check runs** or **Check suites**. Select only suites for fewer alerts.
 
-## Build and deploy
+## Test locally
 
 Install Rust with rustup, Bun, and Node.js 24. Run these commands from the repository root.
 
@@ -19,11 +19,16 @@ Install Rust with rustup, Bun, and Node.js 24. Run these commands from the repos
 rustup target add wasm32-unknown-unknown
 cargo install worker-build --version 0.9.0 --locked
 bun install --frozen-lockfile
+cargo fmt --check
+cargo clippy --locked --target wasm32-unknown-unknown -- -D warnings
 bun run test
-bun run deploy
 ```
 
-The test command builds the Worker with `cf build` and runs it in Miniflare with a mock Discord endpoint. Deployment uses `cf deploy --prebuilt`.
+The same checks run on pull requests and pushes to `main`. The tests build the Worker and run it in Miniflare. A local handler intercepts outbound requests. Use sample events in [the delivery tests](tests/worker.mjs) when changing a filter or the forwarded payload. No Cloudflare credentials or Discord webhook are required.
+
+## Deploy
+
+Run `bun run deploy` to build and publish the Worker with `cf deploy --prebuilt`.
 
 Set the Worker secret `GITHUB_WEBHOOK_SECRET` to a random value in the Cloudflare dashboard. Use the same value for each GitHub webhook that calls this deployment. The Worker rejects requests if the secret is missing. For local development, set it in `.dev.vars` and run `bun run dev`.
 

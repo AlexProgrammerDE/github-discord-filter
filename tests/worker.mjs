@@ -82,6 +82,9 @@ test("GitHub deliveries", async (t) => {
   await t.test("acknowledges noise without contacting Discord", async () => {
     assert.equal(await send("ping", {}), 204);
     for (const event of ["check_run", "check_suite"]) {
+      for (const action of ["requested", "in_progress", "rerequested"]) {
+        assert.equal(await send(event, { action, [event]: { conclusion: null } }), 204);
+      }
       for (const conclusion of ["success", "skipped", "cancelled", "neutral"]) {
         assert.equal(await send(event, { action: "completed", [event]: { conclusion } }), 204);
       }
@@ -101,10 +104,14 @@ test("GitHub deliveries", async (t) => {
       ["check_suite", { action: "completed", check_suite: { conclusion: "timed_out" } }],
       ["push", { forced: true, ref: branch.ref, sender: { login: "human" } }],
       ["push", { ...renovate, ref: "refs/heads/main" }],
+      ["push", { ...renovate, ref: "refs/tags/renovate/example", created: true }],
+      ["create", { ...renovate, ref_type: "tag" }],
       ["pull_request", { ...renovate, action: "opened" }],
       ["issues", { title: "Test 🦀" }],
     ]) {
-      assert.equal(await send(event, data, webhook + "/github"), 204);
+      const destination = event === "issues" ? webhook : webhook + "/github";
+      assert.equal(await send(event, data, destination), 204);
+      assert.equal(deliveries.length, 1);
       assert.deepEqual(deliveries.shift(), {
         url: webhook + "/github",
         method: "POST",
